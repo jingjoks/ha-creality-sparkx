@@ -6,8 +6,9 @@ subsequent messages are partial updates (only changed keys). This
 coordinator keeps a merged view of the latest known state and notifies
 listeners (entities) whenever new data arrives.
 
-Sending a control command is done by writing a JSON object with the keys
-you want to change, e.g. {"lightSw": 0} to turn the chamber light off.
+Sending a control command requires a "set" envelope with the keys to change
+inside "params", e.g. {"method": "set", "params": {"lightSw": 0}} to turn
+the chamber light off.
 """
 from __future__ import annotations
 
@@ -162,12 +163,12 @@ class CrealitySparkXCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.async_set_updated_data(self.data)
 
     async def async_send_command(self, values: dict[str, Any]) -> bool:
-        """Send a control command, e.g. {"lightSw": 0}."""
+        """Send values, e.g. {"lightSw": 0}, inside a "set" command envelope."""
         if self._ws is None:
             _LOGGER.warning("Cannot send command, not connected to printer")
             return False
         try:
-            await self._ws.send(json.dumps(values))
+            await self._ws.send(json.dumps({"method": "set", "params": values}))
             return True
         except (ConnectionClosed, WebSocketException, OSError) as err:
             _LOGGER.warning("Failed to send command %s: %s", values, err)

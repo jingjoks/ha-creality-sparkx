@@ -30,7 +30,7 @@ async def async_setup_entry(
 class CrealitySparkXLightSwitch(
     CoordinatorEntity[CrealitySparkXCoordinator], SwitchEntity
 ):
-    """Chamber/case light. Confirmed working via {"lightSw": 0|1} over the WS."""
+    """Chamber/case light. Sends lightSw values via the coordinator's set command."""
 
     entity_description = LIGHT_SWITCH
     _attr_has_entity_name = True
